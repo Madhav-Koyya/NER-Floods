@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NER FLOODS – Flood & Landslide Early Warning and Emergency Response Platform</title>
+    <meta name="description" content="Early warning, real-time proximity alerts, citizen incident reporting, and emergency rescue response platform for North Eastern Region of India (Assam, Meghalaya, Arunachal Pradesh & Brahmaputra Basin)." />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Tailwind CDN with Custom Emergency Theme -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
+            colors: {
+              navy: {
+                700: '#1e293b',
+                800: '#0f172a',
+                900: '#090e1a',
+                950: '#040711',
+              },
+              ner: {
+                water: '#0284c7',
+                danger: '#ef4444',
+                warning: '#f59e0b',
+                success: '#10b981',
+                slate: '#64748b'
+              }
+            },
+            animation: {
+              'beacon-fast': 'beacon 1.2s cubic-bezier(0, 0, 0.2, 1) infinite',
+              'radar-sweep': 'radar 3s linear infinite',
+              'pulse-glow': 'pulseGlow 2s infinite',
+            },
+            keyframes: {
+              beacon: {
+                '0%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.8)' },
+                '70%': { transform: 'scale(1.05)', boxShadow: '0 0 0 16px rgba(239, 68, 68, 0)' },
+                '100%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(239, 68, 68, 0)' },
+              },
+              pulseGlow: {
+                '0%, 100%': { opacity: '1', filter: 'drop-shadow(0 0 15px rgba(239, 68, 68, 0.6))' },
+                '50%': { opacity: '0.6', filter: 'drop-shadow(0 0 4px rgba(239, 68, 68, 0.2))' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-sky-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
