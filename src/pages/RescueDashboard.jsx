@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
+  IconLock,
   IconMapPin,
   IconPhone,
   IconRadio,
+  IconShield,
 } from '../components/icons';
 
 const RESCUE_TEAMS = [
@@ -15,9 +18,11 @@ const RESCUE_TEAMS = [
 ];
 
 export default function RescueDashboard({
+  setActivePage,
   sosQueue = [],
   onUpdateSOSStatus,
 }) {
+  const { role, approvalStatus, profile } = useAuth();
   const [assignTeamModal, setAssignTeamModal] = useState(null); // sos id
 
   const handleStatusChange = (id, newStatus) => {
@@ -35,6 +40,80 @@ export default function RescueDashboard({
 
   const activeRescues = sosQueue.filter((s) => s.status !== 'Rescued / Safe');
   const resolvedRescues = sosQueue.filter((s) => s.status === 'Rescued / Safe');
+
+  // Enforce Access Gate: Responders with pending/rejected approval are locked out
+  if (role === 'responder' && approvalStatus !== 'approved') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6 text-center animate-fade-in">
+        <div className="w-16 h-16 rounded-2xl bg-amber-950/80 border border-amber-600/50 p-3 mx-auto flex items-center justify-center text-amber-400 shadow-xl shadow-amber-900/30">
+          <IconShield className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-950 border border-amber-800 text-amber-300">
+            Responder Account Pending Verification
+          </span>
+          <h1 className="text-2xl font-black text-white">Tactical Rescue Hub Locked</h1>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-lg mx-auto">
+            Your official SDRF / NDRF responder application is currently under review by the ASDMA Emergency Operations Center. Tactical emergency dispatch data and victim distress coordinates are restricted until administrative clearance is granted.
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-left max-w-md mx-auto space-y-2 text-slate-300">
+          <div className="flex justify-between border-b border-slate-800 pb-2">
+            <span className="text-slate-500">Applicant:</span>
+            <span className="font-semibold text-white">{profile?.full_name || profile?.name || 'Official Responder'}</span>
+          </div>
+          <div className="flex justify-between border-b border-slate-800 pb-2">
+            <span className="text-slate-500">Organization:</span>
+            <span className="font-semibold text-white">{profile?.organization || profile?.department || 'State Disaster Response'}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-500">Badge / Service ID:</span>
+            <span className="font-mono text-amber-400">{profile?.badge_number || profile?.badgeId || 'Under Review'}</span>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-slate-500">
+          For expedited emergency clearance, contact the ASDMA Control Room at 1070 or state-eoc@assam.gov.in
+        </p>
+      </div>
+    );
+  }
+
+  // Enforce Access Gate: Non-staff users
+  if (role !== 'responder' && role !== 'admin') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6 text-center animate-fade-in">
+        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 p-3 mx-auto flex items-center justify-center text-slate-400 shadow-xl">
+          <IconLock className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-black text-white">Rescue Responder Access Required</h1>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-lg mx-auto">
+            The Tactical Rescue Dispatch Center is restricted to authorized emergency rescue teams (SDRF, NDRF, Army Flood Relief Taskforce).
+          </p>
+        </div>
+        <div className="flex items-center justify-center gap-3">
+          {setActivePage && (
+            <button
+              onClick={() => setActivePage('login')}
+              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-lg shadow-amber-600/30"
+            >
+              Sign In as Responder
+            </button>
+          )}
+          {setActivePage && (
+            <button
+              onClick={() => setActivePage('home')}
+              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+            >
+              Back to Public Dashboard
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">

@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
+import UpdatePasswordModal from './components/UpdatePasswordModal';
+import UserProfileModal from './components/UserProfileModal';
 import {
   IconActivity,
   IconCheckCircle,
@@ -34,13 +37,47 @@ import {
   syncPendingReports,
 } from './utils/storage';
 
-export default function App() {
+function MainApp() {
+  const {
+    profile,
+    role,
+    approvalStatus,
+    user,
+    logout,
+    isPasswordRecovery,
+    setIsPasswordRecovery,
+  } = useAuth();
+
   const [activePage, setActivePage] = useState('home');
-  const [currentUser, setCurrentUserState] = useState(getCurrentUser);
   const [reports, setReports] = useState(INITIAL_CITIZEN_REPORTS);
   const [sosQueue, setSosQueue] = useState(INITIAL_SOS_REQUESTS);
   const [alerts, setAlerts] = useState(() => lsGet('alerts', ACTIVE_ALERTS));
   const [toast, setToast] = useState(null);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // Directly derive currentUser from AuthContext or fallback storage
+  const currentUser = useMemo(() => {
+    if (user && profile) {
+      return {
+        id: profile.id || user.id,
+        name: profile.full_name || profile.name || user.email?.split('@')[0] || 'Citizen User',
+        email: user.email || profile.email,
+        role: role || profile.role || 'citizen',
+        approval_status: approvalStatus || profile.approval_status || 'approved',
+        phone: profile.phone_number || profile.phone || '',
+        department: profile.organization || profile.department || '',
+        badgeId: profile.badge_number || profile.badgeId || '',
+        district: profile.district || 'Kamrup Metropolitan (Guwahati)',
+        state: profile.state || 'Assam',
+        isGuest: false,
+      };
+    }
+    const local = getCurrentUser();
+    return {
+      ...local,
+      isGuest: !user,
+    };
+  }, [profile, role, approvalStatus, user]);
 
   // Load initial reports and SOS from local database/localStorage
   useEffect(() => {
@@ -55,10 +92,9 @@ export default function App() {
   }, []);
 
   // Update current user and persist
-  const handleSetCurrentUser = (user) => {
-    setCurrentUserState(user);
-    persistCurrentUser(user);
-    showToast(`Active profile switched to ${user.name} (${user.role.toUpperCase()})`);
+  const handleSetCurrentUser = (updatedUser) => {
+    persistCurrentUser(updatedUser);
+    showToast(`Active profile switched to ${updatedUser.name} (${updatedUser.role.toUpperCase()})`);
   };
 
   // Toast notification helper
@@ -155,6 +191,7 @@ export default function App() {
         setCurrentUser={handleSetCurrentUser}
         offlineCount={offlineCount}
         onSyncNow={handleManualSync}
+        onOpenProfile={() => setShowProfileModal(true)}
       />
 
       {/* Main Page Routing */}
@@ -193,6 +230,7 @@ export default function App() {
 
         {activePage === 'admin' && (
           <AdminDashboard
+            setActivePage={setActivePage}
             reports={reports}
             onUpdateReportStatus={handleUpdateReportStatus}
             alerts={alerts}
@@ -202,6 +240,7 @@ export default function App() {
 
         {activePage === 'rescue' && (
           <RescueDashboard
+            setActivePage={setActivePage}
             sosQueue={sosQueue}
             onUpdateSOSStatus={handleUpdateSOSStatus}
             reports={reports}
@@ -210,8 +249,6 @@ export default function App() {
 
         {activePage === 'login' && (
           <LoginPage
-            currentUser={currentUser}
-            setCurrentUser={handleSetCurrentUser}
             setActivePage={setActivePage}
           />
         )}
@@ -219,6 +256,23 @@ export default function App() {
 
       {/* Footer */}
       <Footer setActivePage={setActivePage} />
+
+      {/* Password Reset Recovery Modal */}
+      <UpdatePasswordModal
+        isOpen={isPasswordRecovery}
+        onClose={() => setIsPasswordRecovery(false)}
+      />
+
+      {/* User Profile Management Modal */}
+      <UserProfileModal
+        isOpen={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        onLogout={async () => {
+          await logout();
+          setShowProfileModal(false);
+          setActivePage('login');
+        }}
+      />
 
       {/* Floating Global Toast Notification */}
       {toast && (
@@ -302,5 +356,13 @@ export default function App() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
   );
 }

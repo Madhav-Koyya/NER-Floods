@@ -1,3 +1,12 @@
+# Environment files
+.env
+.env.local
+.env.*
+!.env.example
+
+# Nested clones
+NER-Floods/
+
 # Logs
 logs
 *.log

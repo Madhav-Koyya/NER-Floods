@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   IconBell,
   IconFilter,
+  IconLock,
   IconSearch,
 } from '../components/icons';
 
 export default function AdminDashboard({
+  setActivePage,
   reports = [],
   onUpdateReportStatus,
   alerts = [],
   onAddNewAlert,
 }) {
+  const { role } = useAuth();
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [showAlertModal, setShowAlertModal] = useState(false);
@@ -26,6 +30,47 @@ export default function AdminDashboard({
     instructions: '',
     source: 'ASDMA Emergency Operations Centre (EOC)',
   });
+
+  // Administrative Access Gate
+  if (role !== 'admin') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 space-y-6 text-center animate-fade-in">
+        <div className="w-16 h-16 rounded-2xl bg-purple-950/80 border border-purple-600/50 p-3 mx-auto flex items-center justify-center text-purple-400 shadow-xl shadow-purple-900/30">
+          <IconLock className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-950 border border-purple-800 text-purple-300">
+            ASDMA State EOC Control
+          </span>
+          <h1 className="text-2xl font-black text-white">Administrator Credentials Required</h1>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-lg mx-auto">
+            Access to official alert broadcasting and incident report moderation is restricted to authorized ASDMA emergency disaster controllers.
+          </p>
+        </div>
+        <div className="flex items-center justify-center gap-3">
+          {setActivePage && (
+            <button
+              onClick={() => setActivePage('login')}
+              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow-lg shadow-purple-600/30"
+            >
+              Sign In to Admin Portal
+            </button>
+          )}
+          {setActivePage && (
+            <button
+              onClick={() => setActivePage('home')}
+              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+            >
+              Back to Dashboard
+            </button>
+          )}
+        </div>
+        <p className="text-[11px] text-slate-500">
+          To test for evaluation or demo, use the Evaluator Role Switcher in the Access Portal or top navigation user menu.
+        </p>
+      </div>
+    );
+  }
 
   const handleCreateAlert = (e) => {
     e.preventDefault();
